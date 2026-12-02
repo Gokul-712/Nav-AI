@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nav AI — Your AI Navigator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#0d0d12;
+    --bg-deep:#09090e;
+    --accent:#5b4ef8;
+    --accent-2:#7060ff;
+    --accent-3:#64FFDA;
+    --ink:#e8e8f0;
+    --ink-dim:#8888a8;
+    --line:rgba(255,255,255,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:'';position:fixed;top:20%;right:20%;
+    width:600px;height:500px;
+    background:radial-gradient(ellipse, rgba(91,78,248,0.10) 0%, transparent 65%);
+    pointer-events:none;z-index:0;
+  }
+  body::after{
+    content:'';position:fixed;bottom:10%;left:10%;
+    width:350px;height:350px;
+    background:radial-gradient(ellipse, rgba(112,96,255,0.07) 0%, transparent 70%);
+    pointer-events:none;z-index:0;
+  }
+
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .stars span{position:absolute;width:2px;height:2px;background:var(--ink);border-radius:50%;opacity:.4;animation:twinkle 4s infinite ease-in-out;}
+  @keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.6}}
+
+  .journey{
+    position:relative;min-height:100vh;overflow:hidden;perspective:1700px;
+  }
+
+  .logo{
+    position:absolute;top:28px;left:4%;z-index:6;
+    display:flex;align-items:center;gap:10px;
+    font-family:'Space Grotesk';font-weight:700;font-size:17px;letter-spacing:.3px;
+  }
+  .logo-mark{
+    width:22px;height:22px;position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .logo-mark::before{
+    content:'✦';
+    font-size:18px;
+    color:var(--accent);
+    position:absolute;
+    animation:logospin 9s linear infinite;
+    display:block;
+  }
+  @keyframes logospin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+  .logo span{color:var(--ink);font-weight:700;}
+
+  .route{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+  .route path{fill:none;stroke:url(#routeGrad);stroke-width:1.6;stroke-dasharray:7 11;animation:dash 3.5s linear infinite;opacity:.55;}
+  @keyframes dash{to{stroke-dashoffset:-180;}}
+
+  .origin{position:absolute;left:8.5%;top:27%;z-index:5;display:flex;align-items:center;gap:10px;}
+  .origin .dot{width:9px;height:9px;border-radius:50%;background:var(--accent-3);box-shadow:0 0 16px 5px rgba(100,255,218,.5);animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .origin .label{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;color:var(--ink-dim);}
+
+  .headline-block{position:absolute;left:7%;top:32%;z-index:4;max-width:560px;}
+  h1{font-family:'Space Grotesk';font-weight:700;font-size:clamp(32px,4.6vw,58px);line-height:1.08;letter-spacing:-1.3px;}
+  h1 .grad{background:linear-gradient(135deg,#fff 30%,var(--accent-2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .btn{border:none;border-radius:30px;font-family:'Inter';font-weight:600;cursor:pointer;transition:transform .25s ease, box-shadow .25s ease;}
+  .btn-primary{background:var(--accent);color:#fff;padding:15px 30px;font-size:14.5px;box-shadow:0 8px 28px rgba(91,78,248,0.4);}
+  .btn-primary:hover{transform:translateY(-3px);background:var(--accent-2);box-shadow:0 14px 34px rgba(91,78,248,0.55);}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:12px 24px;font-size:13.5px;}
+  .btn-ghost:hover{border-color:rgba(91,78,248,0.5);transform:translateY(-2px);}
+  .start-cta{margin-top:34px;}
+
+  .sidenote{position:absolute;right:7%;top:14%;z-index:4;max-width:300px;text-align:left;}
+  .sidenote .tag{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;color:var(--accent-2);margin-bottom:10px;display:block;}
+  .sidenote p{color:var(--ink-dim);font-size:15px;line-height:1.7;}
+
+  .destination{position:absolute;right:16%;bottom:18%;z-index:4;display:flex;flex-direction:column;align-items:center;}
+  .dest-label{font-family:'JetBrains Mono';font-size:11px;letter-spacing:2px;color:var(--ink-dim);margin-bottom:22px;}
+  .dest-cta{margin-top:26px;}
+
+  /* === COMPASS === */
+  .compass-stage{
+    position:relative;
+    width:160px;height:160px;
+    transform-style:preserve-3d;
+    transition:transform .08s ease-out;
+  }
+
+  /* 3 orbital rings — tilted, stacked in order, no colour */
+  .orb{position:absolute;border-radius:50%;pointer-events:none;top:50%;left:50%;}
+  .orb-main{
+    width:320px;height:100px;
+    transform:translate(-50%,-50%) rotateX(0deg);
+    border:1px solid rgba(255,255,255,0.22);
+  }
+  .orb-thin-1{
+    width:270px;height:84px;
+    transform:translate(-50%,-50%);
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  .orb-thin-2{
+    width:220px;height:68px;
+    transform:translate(-50%,-50%);
+    border:1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Compass face */
+  .compass-face{
+    position:absolute;top:0;left:0;width:160px;height:160px;
+    border-radius:50%;overflow:hidden;
+  }
+  .compass-face svg{width:100%;height:100%;}
+
+  /* Rose spin — applied inside SVG via CSS class */
+  @keyframes rosespin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .rose-spin{
+    transform-origin:150px 150px;
+    animation:rosespin 12s linear infinite;
+  }
+
+  /* Ground glow */
+  .ground{
+    position:absolute;bottom:-10px;left:50%;
+    width:110px;height:18px;
+    background:radial-gradient(ellipse, rgba(100,255,218,.28), transparent 70%);
+    transform:translateX(-50%);filter:blur(4px);
+    animation:groundpulse 5s ease-in-out infinite;
+  }
+  @keyframes groundpulse{0%,100%{opacity:.5;transform:translateX(-50%) scale(1)}50%{opacity:.85;transform:translateX(-50%) scale(1.1)}}
+
+  @media(max-width:900px){
+    .journey{min-height:auto;padding:90px 6% 70px;}
+    .route{display:none;}
+    .origin,.headline-block,.sidenote,.destination{position:static;max-width:none;margin-bottom:40px;}
+    .compass-stage{margin:0 auto;transform:none;animation:none;}
+    .destination{align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="journey" id="journey">
+
+  <div class="logo"><div class="logo-mark"></div><span>Nav AI</span></div>
+
+  <svg class="route" preserveAspectRatio="none" viewBox="0 0 1440 900">
+    <defs>
+      <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#64FFDA"/>
+        <stop offset="100%" stop-color="#3D5AFE"/>
+      </linearGradient>
+    </defs>
+    <path id="routePath" d="M130,260 C 520,250 680,760 1240,760"/>
+    <circle r="5" fill="#64FFDA" style="filter:drop-shadow(0 0 6px #64FFDA)">
+      <animateMotion dur="6s" repeatCount="indefinite">
+        <mpath href="#routePath"/>
+      </animateMotion>
+    </circle>
+  </svg>
+
+  <div class="origin">
+    <div class="dot"></div>
+    <div class="label">YOU ARE HERE</div>
+  </div>
+
+  <div class="headline-block">
+    <h1>Lost in a sea of new AI tools?<br>Find your <span class="grad">true north.</span></h1>
+    <div class="start-cta">
+      <button class="btn btn-primary" onclick="location.href='login.html'">Start Learning</button>
+    </div>
+  </div>
+
+  <div class="sidenote">
+    <span class="tag">YOUR AI NAVIGATOR</span>
+    <p>Stop Googling "best AI tool for ___" at 2am. Just tell Nav AI what you're building, and we'll plot your course straight to the one tool that's actually worth your time.</p>
+  </div>
+
+  <div class="destination">
+    <div class="dest-label">TRUE NORTH</div>
+
+    <div class="compass-stage" id="compass">
+      <div class="ground"></div>
+
+      <!-- Image 2 — orbital rings -->
+      <div class="orb orb-thin-2"></div>
+      <div class="orb orb-thin-1"></div>
+      <div class="orb orb-main"></div>
+
+      <!-- Image 1 — detailed compass face -->
+      <div class="compass-face">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bgGrad" cx="50%" cy="42%" r="60%">
+              <stop offset="0%" stop-color="#1c2248"/>
+              <stop offset="65%" stop-color="#0e1228"/>
+              <stop offset="100%" stop-color="#080b18"/>
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2D1B8A" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#0A0E1A" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Purple glow behind -->
+          <circle cx="150" cy="150" r="150" fill="url(#glowGrad)"/>
+          <!-- Main body -->
+          <circle cx="150" cy="150" r="134" fill="url(#bgGrad)"/>
+          <!-- Outer bezel rings -->
+          <circle cx="150" cy="150" r="134" fill="none" stroke="#3a3f72" stroke-width="1.5"/>
+          <circle cx="150" cy="150" r="126" fill="none" stroke="#25294e" stroke-width="0.7"/>
+          <circle cx="150" cy="150" r="120" fill="none" stroke="#1e2248" stroke-width="0.5"/>
+
+          <!-- Tick marks — 16 positions every 22.5° -->
+          <line x1="150" y1="17" x2="150" y2="7"  stroke="#5a62a0" stroke-width="1.8" transform="rotate(0,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(22.5,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(45,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(67.5,150,150)"/>
+          <line x1="150" y1="17" x2="150" y2="7"  stroke="#5a62a0" stroke-width="1.8" transform="rotate(90,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(112.5,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(135,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(157.5,150,150)"/>
+          <line x1="150" y1="17" x2="150" y2="7"  stroke="#5a62a0" stroke-width="1.8" transform="rotate(180,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(202.5,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(225,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(247.5,150,150)"/>
+          <line x1="150" y1="17" x2="150" y2="7"  stroke="#5a62a0" stroke-width="1.8" transform="rotate(270,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(292.5,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(315,150,150)"/>
+          <line x1="150" y1="19" x2="150" y2="13" stroke="#2e3465" stroke-width="1"   transform="rotate(337.5,150,150)"/>
+
+          <!-- Dots at cardinal + top highlight -->
+          <circle cx="150" cy="12" r="2.8" fill="#8090CC"/>
+          <circle cx="288" cy="150" r="2"   fill="#4a5898"/>
+          <circle cx="150" cy="288" r="2"   fill="#363c68"/>
+          <circle cx="12"  cy="150" r="2"   fill="#4a5898"/>
+
+          <!-- 8 inner guide lines -->
+          <line x1="150" y1="22"  x2="150" y2="278" stroke="#1e2448" stroke-width="0.8" opacity="0.9"/>
+          <line x1="22"  y1="150" x2="278" y2="150" stroke="#1e2448" stroke-width="0.8" opacity="0.9"/>
+          <line x1="52"  y1="52"  x2="248" y2="248" stroke="#1e2448" stroke-width="0.6" opacity="0.7"/>
+          <line x1="248" y1="52"  x2="52"  y2="248" stroke="#1e2448" stroke-width="0.6" opacity="0.7"/>
+
+          <!-- COMPASS ROSE — spinning group -->
+          <g class="rose-spin">
+            <!-- North left face (light purple) -->
+            <path d="M 150,154 L 144,144 L 150,26 Z" fill="#9B88F5"/>
+            <!-- North right face (dark purple) -->
+            <path d="M 150,154 L 156,144 L 150,26 Z" fill="#5036B8"/>
+            <!-- South left face -->
+            <path d="M 150,148 L 144,158 L 150,252 Z" fill="#2A2F5E"/>
+            <!-- South right face -->
+            <path d="M 150,148 L 156,158 L 150,252 Z" fill="#1e2245"/>
+            <!-- East upper face (blue) -->
+            <path d="M 152,150 L 155,143 L 274,150 Z" fill="#5070FF"/>
+            <!-- East lower face -->
+            <path d="M 152,150 L 155,157 L 274,150 Z" fill="#2D45C8" opacity="0.85"/>
+            <!-- West upper -->
+            <path d="M 148,150 L 145,143 L 38,150 Z" fill="#1D2870"/>
+            <!-- West lower -->
+            <path d="M 148,150 L 145,157 L 38,150 Z" fill="#141e55"/>
+            <!-- Center pivot -->
+            <circle cx="150" cy="150" r="13" fill="#0e1228" stroke="#4a5090" stroke-width="2"/>
+            <circle cx="150" cy="150" r="8"  fill="#1a2048"/>
+            <circle cx="150" cy="150" r="4.5" fill="white" opacity="0.92"/>
+            <circle cx="150" cy="150" r="2.2" fill="#64FFDA"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dest-cta">
+      <button class="btn btn-ghost" onclick="location.href='register.html'">Get Started →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const sc = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('span');
+    s.style.top=Math.random()*100+'%';
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*4)+'s';
+    sc.appendChild(s);
+  }
+  const inst = document.getElementById('compass');
+  document.getElementById('journey').addEventListener('mousemove', (e)=>{
+    const rect = document.getElementById('journey').getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width/2)  / (rect.width/2);
+    const y = (e.clientY - rect.top  - rect.height/2) / (rect.height/2);
+    inst.style.transform = `rotateY(${x*22}deg) rotateX(${-y*22}deg)`;
+  });
+</script>
+
+</body>
+</html>

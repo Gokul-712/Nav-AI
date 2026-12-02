@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nav AI — Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:       #0d0d12;
+      --bg-card:       #13131c;
+      --border-soft:   rgba(255,255,255,0.08);
+      --border-strong: rgba(91,78,248,0.45);
+      --accent-1:      #5b4ef8;
+      --accent-2:      #7060ff;
+      --text-primary:  #e8e8f0;
+      --text-secondary:#8888a8;
+      --text-tertiary: #6d72a0;
+      --green:         #4ade80;
+      --radius-md:     12px;
+      --radius-lg:     18px;
+      --radius-pill:   999px;
+      --font-display:  "Space Grotesk", sans-serif;
+      --font-body:     "Inter", -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; right: 0;
+      width: 600px; height: 600px;
+      background: radial-gradient(ellipse, rgba(91,78,248,0.1) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 68px;
+      background: rgba(13,13,18,0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent-1);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-primary); }
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text-primary); }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 110px 2rem 90px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      margin-bottom: 40px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .hero-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 0 32px rgba(91,78,248,0.2);
+    }
+    .hero-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    .hero-info { flex: 1; }
+
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(91,78,248,0.15);
+      border: 1px solid rgba(91,78,248,0.3);
+      color: var(--accent-2);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, #fff 40%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-owner { font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 18px; }
+
+    .hero-url {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent-1);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: var(--font-display);
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .hero-url:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(91,78,248,0.4);
+    }
+
+    .notice {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--accent-1);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .notice strong { color: var(--text-primary); }
+
+    .not-found {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .not-found h1 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+    .not-found p { color: var(--text-secondary); margin-bottom: 24px; }
+
+    @media (max-width: 700px) {
+      nav { padding: 0 1.25rem; }
+      .page { padding: 96px 1.25rem 60px; }
+      .hero { flex-direction: column; gap: 18px; }
+      .hero-name { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="index.html">✦ <span>Nav AI</span></a>
+    <a class="nav-back" href="Tools.html">← Back to AI Tools</a>
+  </nav>
+
+  <div class="page" id="page-content">
+    <!-- Rendered by JS -->
+  </div>
+
+  <script src="Data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const domain = params.get("domain");
+    const pageContent = document.getElementById("page-content");
+
+    const toolName = params.get("name");
+const tool = AI_TOOLS.find(t => t.domain === domain && (!toolName || t.name === toolName));
+
+    if (!tool) {
+      pageContent.innerHTML = `
+        <div class="not-found">
+          <h1>Tool not found</h1>
+          <p>We couldn't find details for this tool.</p>
+          <a class="hero-url" href="Tools.html">← Back to AI Tools</a>
+        </div>
+      `;
+    } else {
+      const catLabel = (CATEGORIES.find(c => c.id === tool.category) || {}).label || tool.category;
+
+      pageContent.innerHTML = `
+        <div class="hero">
+          <div class="hero-logo">
+            <img src="${tool.logo}" alt="${tool.name} logo"
+                 onerror="this.src='https://icons.duckduckgo.com/ip3/${tool.domain}.ico'" />
+          </div>
+          <div class="hero-info">
+            <div class="hero-badges">
+              <span class="badge">${catLabel}</span>
+            </div>
+            <h1 class="hero-name">${tool.name}</h1>
+            <p class="hero-owner">by ${tool.company}</p>
+            <a class="hero-url" href="${tool.url}" target="_blank" rel="noopener">
+              ↗ Visit ${tool.domain}
+            </a>
+          </div>
+        </div>
+
+        <div class="notice">
+          <strong>Full details coming soon.</strong><br>
+          We're building out an in-depth profile for ${tool.name} — including pricing plans,
+          available models, standout features, and Nav AI recommendations. In the meantime,
+          you can visit the official site above to explore ${tool.name} directly.
+        </div>
+      `;
+      document.title = `${tool.name} – Nav AI`;
+    }
+  </script>
+
+</body>
+</html>

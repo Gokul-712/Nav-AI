@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatGPT – Nav AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:       #0d0d12;
+      --bg-card:       #13131c;
+      --bg-card2:      #1a1a28;
+      --border-soft:   rgba(255,255,255,0.08);
+      --border-strong: rgba(91,78,248,0.45);
+      --accent-1:      #5b4ef8;
+      --accent-2:      #7060ff;
+      --accent-glow:   rgba(91,78,248,0.45);
+      --text-primary:  #e8e8f0;
+      --text-secondary:#8888a8;
+      --text-tertiary: #6d72a0;
+      --green:         #4ade80;
+      --yellow:        #facc15;
+      --red:           #f87171;
+      --radius-md:     12px;
+      --radius-lg:     18px;
+      --radius-pill:   999px;
+      --font-display:  "Space Grotesk", sans-serif;
+      --font-body:     "Inter", -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; right: 0;
+      width: 600px; height: 600px;
+      background: radial-gradient(ellipse, rgba(91,78,248,0.1) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 68px;
+      background: rgba(13,13,18,0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--accent-1);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-primary); }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text-primary); }
+
+    /* ── Page wrapper ── */
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 100px 2rem 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Hero section ── */
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      margin-bottom: 48px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .hero-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 0 32px rgba(91,78,248,0.2);
+    }
+    .hero-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .hero-info { flex: 1; }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-cat {
+      background: rgba(91,78,248,0.15);
+      border: 1px solid rgba(91,78,248,0.3);
+      color: var(--accent-2);
+    }
+    .badge-free {
+      background: rgba(74,222,128,0.12);
+      border: 1px solid rgba(74,222,128,0.25);
+      color: var(--green);
+    }
+    .badge-paid {
+      background: rgba(250,204,21,0.1);
+      border: 1px solid rgba(250,204,21,0.25);
+      color: var(--yellow);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, #fff 40%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-owner {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 18px;
+    }
+
+    .hero-url {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent-1);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: var(--font-display);
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .hero-url:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(91,78,248,0.4);
+    }
+
+    /* ── Section titles ── */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: rgba(91,78,248,0.15);
+      border: 1px solid rgba(91,78,248,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .section { margin-bottom: 44px; }
+
+    /* ── Category power tags ── */
+    .power-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .power-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: border-color 0.2s;
+    }
+    .power-tag:hover { border-color: rgba(91,78,248,0.35); }
+    .power-tag .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 6px var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    /* ── Free / Pro comparison ── */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+    .plan-card.pro {
+      border-color: rgba(91,78,248,0.35);
+      background: linear-gradient(160deg, rgba(91,78,248,0.08), var(--bg-card));
+    }
+
+    .plan-label {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .plan-card:not(.pro) .plan-label { color: var(--green); }
+    .plan-card.pro .plan-label { color: var(--accent-2); }
+
+    .plan-price {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .plan-price span {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .plan-features li::before {
+      content: "✓";
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .plan-card.pro .plan-features li::before { color: var(--accent-2); }
+
+    /* ── All plans table ── */
+    .plans-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .plans-table th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .plans-table td {
+      padding: 13px 16px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .plans-table tr:last-child td { border-bottom: none; }
+    .plans-table tr:hover td { background: rgba(91,78,248,0.04); }
+    .plans-table td:first-child {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .price-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+    .price-free { background: rgba(74,222,128,0.12); color: var(--green); }
+    .price-paid { background: rgba(250,204,21,0.1); color: var(--yellow); }
+    .price-pro  { background: rgba(91,78,248,0.15); color: var(--accent-2); }
+
+    /* ── Models ── */
+    .models-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .model-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .model-card:hover {
+      border-color: rgba(91,78,248,0.35);
+      box-shadow: 0 4px 20px rgba(91,78,248,0.12);
+    }
+    .model-card.flagship {
+      border-color: rgba(91,78,248,0.4);
+      background: linear-gradient(160deg, rgba(91,78,248,0.1), var(--bg-card));
+    }
+
+    .model-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flagship-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(91,78,248,0.2);
+      color: var(--accent-2);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .model-access {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .model-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Tips / Recommendations ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .tip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .tip-icon {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .tip-title {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .tip-body {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-soft);
+      margin: 40px 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      nav { padding: 0 1.25rem; }
+      .page { padding: 88px 1.25rem 60px; }
+      .hero { flex-direction: column; gap: 18px; }
+      .hero-name { font-size: 1.8rem; }
+      .plan-grid { grid-template-columns: 1fr; }
+      .models-grid { grid-template-columns: 1fr; }
+      .tips-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Nav ── -->
+  <nav>
+    <a class="nav-logo" href="index.html">✦ <span>Nav AI</span></a>
+    <a class="nav-back" href="Tools.html">← Back to AI Tools</a>
+  </nav>
+
+  <div class="page">
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+      <div class="hero-logo">
+        <img
+          src="https://www.google.com/s2/favicons?domain=openai.com&sz=128"
+          alt="ChatGPT logo"
+          onerror="this.src='https://icons.duckduckgo.com/ip3/openai.com.ico'"
+        />
+      </div>
+
+      <div class="hero-info">
+        <div class="hero-badges">
+          <span class="badge badge-cat">Chat & General AI</span>
+          <span class="badge badge-cat">Coding AI</span>
+          <span class="badge badge-cat">Writing AI</span>
+          <span class="badge badge-cat">Research AI</span>
+          <span class="badge badge-free">Free Tier</span>
+          <span class="badge badge-paid">Paid Plans</span>
+        </div>
+        <h1 class="hero-name">ChatGPT</h1>
+        <p class="hero-owner">by OpenAI &nbsp;·&nbsp; Founded 2015, San Francisco</p>
+        <p class="hero-desc">
+          ChatGPT is the world's most widely used AI assistant, built by OpenAI.
+          It handles a huge range of tasks — writing, coding, research, math, image
+          generation, data analysis, and more — through a simple conversational
+          interface available on web, iOS, and Android.
+        </p>
+        <a class="hero-url" href="https://chat.openai.com" target="_blank" rel="noopener">
+          ↗ Visit chat.openai.com
+        </a>
+      </div>
+    </div>
+
+    <!-- ── POWERFUL CATEGORIES ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">⚡</span>
+        Most Powerful In These Categories
+      </div>
+      <div class="power-grid">
+        <div class="power-tag"><span class="dot"></span> Chat & Conversational AI</div>
+        <div class="power-tag"><span class="dot"></span> Code Writing & Debugging</div>
+        <div class="power-tag"><span class="dot"></span> Long-form Writing & Editing</div>
+        <div class="power-tag"><span class="dot"></span> Data Analysis (with Code Interpreter)</div>
+        <div class="power-tag"><span class="dot"></span> Image Generation (via DALL·E 3)</div>
+        <div class="power-tag"><span class="dot"></span> Research & Summarisation</div>
+        <div class="power-tag"><span class="dot"></span> Math & Science Problem Solving</div>
+        <div class="power-tag"><span class="dot"></span> Multi-step Task Automation</div>
+        <div class="power-tag"><span class="dot"></span> Web Browsing & Real-time Search</div>
+        <div class="power-tag"><span class="dot"></span> PDF & Document Reading</div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ── FREE vs PRO PLAN ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🎯</span>
+        Free vs Plus Plan — What You Can Do
+      </div>
+      <div class="plan-grid">
+
+        <div class="plan-card">
+          <div class="plan-label">Free Plan</div>
+          <div class="plan-price">$0 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>Access to GPT-4o (with message limits)</li>
+            <li>Basic image generation via DALL·E</li>
+            <li>Web browsing for real-time search</li>
+            <li>File and image uploads</li>
+            <li>Memory feature (remembers across chats)</li>
+            <li>Access to GPT Store (community plugins)</li>
+            <li>iOS and Android mobile app</li>
+            <li>Voice mode (basic)</li>
+            <li>Create and use custom GPTs</li>
+          </ul>
+        </div>
+
+        <div class="plan-card pro">
+          <div class="plan-label">Plus Plan</div>
+          <div class="plan-price">$20 <span>/ month</span></div>
+          <ul class="plan-features">
+            <li>5× more messages with GPT-4o</li>
+            <li>Early access to newest models (o3, o4-mini)</li>
+            <li>Full access to Advanced Voice Mode</li>
+            <li>Priority access during peak hours</li>
+            <li>Higher DALL·E image generation limits</li>
+            <li>Advanced Data Analysis (code interpreter)</li>
+            <li>Longer context window support</li>
+            <li>Faster response speeds</li>
+            <li>Create and share custom GPTs publicly</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ── ALL PLANS ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">📋</span>
+        All Available Plans
+      </div>
+      <div style="background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;">
+        <table class="plans-table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Price</th>
+              <th>Best For</th>
+              <th>Key Offerings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Free</td>
+              <td><span class="price-pill price-free">$0/mo</span></td>
+              <td>Casual users, beginners</td>
+              <td>GPT-4o with limits, web browse, image gen, voice (basic), file uploads</td>
+            </tr>
+            <tr>
+              <td>Plus</td>
+              <td><span class="price-pill price-paid">$20/mo</span></td>
+              <td>Individuals who use ChatGPT daily</td>
+              <td>Higher message limits, o3/o4-mini access, Advanced Voice, Data Analysis, DALL·E priority</td>
+            </tr>
+            <tr>
+              <td>Pro</td>
+              <td><span class="price-pill price-pro">$200/mo</span></td>
+              <td>Power users, researchers, professionals</td>
+              <td>Unlimited GPT-4o, full o1 Pro access, extended thinking, highest limits on all features</td>
+            </tr>
+            <tr>
+              <td>Team</td>
+              <td><span class="price-pill price-paid">$25/user/mo</span></td>
+              <td>Small teams and businesses</td>
+              <td>Everything in Plus, workspace management, data stays out of training, admin controls</td>
+            </tr>
+            <tr>
+              <td>Enterprise</td>
+              <td><span class="price-pill price-pro">Custom</span></td>
+              <td>Large organisations</td>
+              <td>SSO, advanced security, unlimited context, compliance controls, dedicated support, API priority</td>
+            </tr>
+            <tr>
+              <td>Edu</td>
+              <td><span class="price-pill price-free">Discounted</span></td>
+              <td>Students and educators</td>
+              <td>Plus-level features at reduced pricing, designed for academic use</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ── MODELS ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">🧠</span>
+        All Models Available in ChatGPT
+      </div>
+      <div class="models-grid">
+
+        <div class="model-card flagship">
+          <div class="model-name">
+            GPT-4o
+            <span class="flagship-tag">Flagship</span>
+          </div>
+          <div class="model-access">Free + Plus · Default model</div>
+          <div class="model-desc">
+            OpenAI's primary multimodal model. Handles text, images, audio, and files
+            in one unified model. Fastest of the GPT-4-class models with strong
+            reasoning, coding, and writing performance. The model most users interact
+            with daily.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">GPT-4o mini</div>
+          <div class="model-access">Free · Lightweight & fast</div>
+          <div class="model-desc">
+            A smaller, faster, and cheaper version of GPT-4o. Great for simple tasks,
+            quick answers, and high-volume use cases where speed matters more than
+            maximum reasoning depth. Used heavily in API integrations.
+          </div>
+        </div>
+
+        <div class="model-card flagship">
+          <div class="model-name">
+            o3
+            <span class="flagship-tag">Reasoning</span>
+          </div>
+          <div class="model-access">Plus + Pro · Advanced reasoning</div>
+          <div class="model-desc">
+            OpenAI's most powerful reasoning model as of 2025. Uses extended
+            "thinking time" before responding — dramatically better than GPT-4o on
+            hard math, science, logic, and multi-step coding problems. Slower but
+            significantly more accurate on complex tasks.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">o4-mini</div>
+          <div class="model-access">Plus + Pro · Fast reasoning</div>
+          <div class="model-desc">
+            A smaller, faster reasoning model in the o-series. Offers much of o3's
+            reasoning capability at faster speeds and lower cost. Especially strong
+            at coding and STEM tasks. A good balance between reasoning depth and
+            response speed.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">o1</div>
+          <div class="model-access">Plus + Pro · Deep thinking</div>
+          <div class="model-desc">
+            The original reasoning model from OpenAI. Slower than o3 but highly
+            capable at complex reasoning tasks. Takes time to "think" before
+            responding, producing more deliberate and accurate answers on hard
+            problems like research and advanced coding.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">o1-mini</div>
+          <div class="model-access">Plus · Efficient reasoning</div>
+          <div class="model-desc">
+            Lighter version of o1, optimised for coding and STEM tasks with faster
+            response times. A cost-efficient way to get reasoning model benefits
+            without the full wait time of o1.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">GPT-4 Turbo</div>
+          <div class="model-access">Plus (legacy) · High capability</div>
+          <div class="model-desc">
+            The previous generation flagship before GPT-4o. Still highly capable but
+            largely superseded by GPT-4o which is faster and more efficient. Available
+            in the model picker for users who prefer it or have specific workflows
+            built around it.
+          </div>
+        </div>
+
+        <div class="model-card">
+          <div class="model-name">GPT-3.5 Turbo</div>
+          <div class="model-access">Free (legacy) · Lightweight</div>
+          <div class="model-desc">
+            The original widely-used ChatGPT model. Much older and less capable than
+            current models but still used in some legacy API applications. No longer
+            the default for new users — GPT-4o mini has replaced it in most contexts.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ── RECOMMENDATIONS ── -->
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">💡</span>
+        Nav AI Recommendations & Tips
+      </div>
+      <div class="tips-grid">
+
+        <div class="tip-card">
+          <span class="tip-icon">🎯</span>
+          <div class="tip-title">Start with the Free Plan</div>
+          <div class="tip-body">
+            The free tier now includes GPT-4o with web browsing, image generation,
+            and file uploads — that's genuinely powerful for most everyday use.
+            Try it for 2-3 weeks before deciding whether Plus is worth it for you.
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🧠</span>
+          <div class="tip-title">Use o3 for Hard Problems</div>
+          <div class="tip-body">
+            If you're on Plus and stuck on a difficult coding bug, math problem, or
+            logic puzzle — switch to o3 from the model picker. It's slower but
+            dramatically more accurate on complex multi-step reasoning than GPT-4o.
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">📂</span>
+          <div class="tip-title">Upload Files Instead of Copying</div>
+          <div class="tip-body">
+            You can upload PDFs, CSVs, images, and code files directly to the chat
+            rather than pasting content. ChatGPT reads and reasons over them natively —
+            great for summarising long documents or analysing spreadsheet data.
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🛠️</span>
+          <div class="tip-title">Explore Custom GPTs</div>
+          <div class="tip-body">
+            The GPT Store has thousands of specialised GPTs built by the community —
+            for writing, studying, coding, cooking, fitness, and more. Try a few
+            task-specific ones instead of always starting from the general ChatGPT.
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🔁</span>
+          <div class="tip-title">Use Memory for Better Context</div>
+          <div class="tip-body">
+            Enable Memory in settings so ChatGPT remembers your preferences,
+            profession, and ongoing projects. This makes conversations progressively
+            more personalised without you having to re-explain context every session.
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">⚡</span>
+          <div class="tip-title">ChatGPT vs Claude vs Gemini</div>
+          <div class="tip-body">
+            ChatGPT is best for breadth — image generation, plugins, and general
+            versatility. Claude edges it for long documents and nuanced writing.
+            Gemini is better if you live in Google Workspace. Pick based on your
+            primary workflow, not hype.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+</body>
+</html>

@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Use AI – Master Prompts, Tokens, and LLMs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ── Reset & Variables ── */
+    /* Custom Scrollbar for a clean, premium dark blue theme */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1e1e30;
+      border-radius: 99px;
+      border: 2px solid var(--bg);
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      background-clip: padding-box;
+    }
+
+    /* Firefox support */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #1e1e30 var(--bg);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d0d12;
+      --surface: #13131c;
+      --surface-card: #13131c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(91, 78, 248, 0.45);
+      --accent: #5b4ef8;
+      --accent-h: #7060ff;
+      --accent-glow: rgba(91, 78, 248, 0.45);
+      --text: #e8e8f0;
+      --text-tertiary: #6d72a0;
+      --muted: #8888a8;
+      --stat: #7060ff;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.15);
+      --gradient: linear-gradient(135deg, #ffffff 30%, #7060ff 100%);
+      --font-heading: "Space Grotesk", "Inter", sans-serif;
+      --font-body: "Inter", -apple-system, sans-serif;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at top center, rgba(91, 78, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(112, 96, 255, 0.12), transparent 35%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── App Shell Layout & Sidebar ── */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+      transition: grid-template-columns 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border-soft);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 1001;
+      overflow: visible;
+      transition: padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .app-shell.sidebar-collapsed .sidebar {
+      padding: 28px 0;
+      border-right-color: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .user-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-h));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    .user-meta {
+      overflow: hidden;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nav-item .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-h);
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(61, 90, 254, 0.18), rgba(124, 143, 255, 0.08));
+      border-color: var(--border-hover);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(124, 143, 255, 0.15);
+    }
+
+    .logout-container {
+      position: relative;
+      margin-top: auto;
+      margin-bottom: 12px;
+      margin-left: 50px;
+    }
+
+    #logout-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      padding: 0;
+    }
+
+    #logout-btn:hover {
+      color: var(--text);
+    }
+
+    #logout-btn .nav-icon {
+      color: var(--accent-h);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-popup {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 60px;
+      background: #13131c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      width: 210px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9) translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .logout-popup.is-active {
+      opacity: 1;
+      pointer-events: all;
+      transform: scale(1) translateY(0);
+    }
+
+    .logout-popup-title {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .logout-popup-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .logout-popup-btn {
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .logout-popup-btn:active {
+      transform: scale(0.95);
+    }
+
+    .logout-popup-btn.btn-cancel {
+      background: #ffffff;
+      color: #0d0d12;
+    }
+
+    .logout-popup-btn.btn-yes {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      margin-top: 0;
+      padding-top: 20px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .main-content {
+      min-width: 0;
+    }
+
+    /* ── Background Glows ── */
+    .bg-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-1 {
+      top: -100px;
+      left: -100px;
+    }
+
+    .glow-2 {
+      top: 60%;
+      right: -200px;
+    }
+
+    .glow-3 {
+      bottom: -100px;
+      left: 20%;
+    }
+
+    /* ── Navigation ── */
+    .main-content>nav {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4%;
+      height: 76px;
+      background: rgba(13, 13, 18, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.4rem 0.25rem;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* ── Main Layout Wrapper ── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Hero Section ── */
+    .hero {
+      padding: 110px 0 80px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(91, 78, 248, 0.12);
+      border: 1px solid rgba(91, 78, 248, 0.3);
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #b8afff;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+      margin: 0 auto 1.5rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    /* Quick Stats Grid */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .stat-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      color: #a89bff;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* ── Content Sections ── */
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ── Section: How AI Works ── */
+    .how-it-works-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .stepper-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .step-btn::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent);
+      border-radius: 4px 0 0 4px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .step-btn:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .step-btn.active {
+      border-color: var(--accent);
+      background: rgba(91, 78, 248, 0.04);
+    }
+
+    .step-btn.active::before {
+      opacity: 1;
+    }
+
+    .step-num {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .step-info h4 {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .step-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .step-display {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .step-display-glow {
+      position: absolute;
+      top: -10%;
+      right: -10%;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .step-content {
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .step-content.active {
+      display: block;
+    }
+
+    .step-content h3 {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .step-content p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Step visual demo styles */
+    .step-visual {
+      background: rgba(7, 7, 12, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #9cdcfe;
+      overflow-x: auto;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Section: Tokens & Consumption ── */
+    .token-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .tokenizer-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .tokenizer-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .tokenizer-card textarea {
+      width: 100%;
+      height: 150px;
+      background: rgba(7, 7, 12, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      outline: none;
+      resize: vertical;
+      transition: var(--transition);
+      margin-bottom: 1rem;
+    }
+
+    .tokenizer-card textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Presets for tokenizer */
+    .presets-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    .presets-container span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .btn-preset {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-preset:hover {
+      background: var(--accent-glow);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .token-counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .counter-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .counter-val {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--stat);
+    }
+
+    .counter-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .visualizer-output-box {
+      background: rgba(7, 7, 12, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      min-height: 100px;
+      max-height: 250px;
+      overflow-y: auto;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    /* Model Cost Cards */
+    .consumption-details h3 {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .consumption-details p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .model-rates-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .model-rate-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .model-rate-item:hover {
+      border-color: var(--border-hover);
+      transform: translateX(3px);
+    }
+
+    .model-info-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .model-name {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .model-context {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .model-cost-right {
+      text-align: right;
+    }
+
+    .model-cost-val {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--emerald);
+      font-size: 0.9rem;
+    }
+
+    .model-cost-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .note-info {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #ffd07d;
+      line-height: 1.5;
+    }
+
+    .note-info span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* ── Section: Prompt Engineering 100% Output ── */
+    .prompt-tab-selector {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .tab-selector-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .tab-selector-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .tab-selector-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .before-after-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .comparison-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .comparison-card.bad {
+      border-top: 4px solid var(--amber);
+    }
+
+    .comparison-card.good {
+      border-top: 4px solid var(--emerald);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.05);
+    }
+
+    .card-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-badge.bad {
+      background: var(--amber-glow);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .card-badge.good {
+      background: var(--emerald-glow);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .prompt-snippet-title {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .prompt-bubble {
+      text-align: left;
+      background: rgba(7, 7, 12, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .good .prompt-bubble {
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .prompt-critique {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .prompt-critique h5 {
+      color: var(--text);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+
+    .prompt-critique ul {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .prompt-critique li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .prompt-critique li::before {
+      content: '•';
+      position: absolute;
+      left: 6px;
+      font-weight: bold;
+    }
+
+    .bad .prompt-critique li::before {
+      text-align: left;
+      color: var(--amber);
+    }
+
+    .good .prompt-critique li::before {
+      text-align: left;
+      color: var(--emerald);
+    }
+
+    /* Interactive Prompt Builder Form */
+    .builder-headline {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .builder-headline h3 {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .builder-headline p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .prompt-builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .builder-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .builder-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .builder-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .builder-field input,
+    .builder-field textarea {
+      background: rgba(7, 7, 12, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .builder-field input:focus,
+    .builder-field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .builder-field textarea {
+      height: 70px;
+      resize: none;
+    }
+
+    .builder-output-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid var(--border);
+      padding-left: 2.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .prompt-builder-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .builder-output-wrapper {
+        border-left: none;
+        padding-left: 0;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .builder-output-box {
+      background: rgba(7, 7, 12, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      min-height: 250px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #b5cea8;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .builder-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn-builder {
+      flex: 1;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn-builder.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-builder.primary:hover {
+      background: var(--accent-h);
+      box-shadow: 0 4px 15px rgba(91, 78, 248, 0.3);
+    }
+
+    .btn-builder.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-builder.secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface-card);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 10000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ── Section: AI Efficiency Tips ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 2rem;
+    }
+
+    @media (max-width: 1200px) {
+      .tips-grid {
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+      }
+    }
+
+    @media (max-width: 992px) {
+      .tips-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      transition: var(--transition);
+    }
+
+    .tip-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(91, 78, 248, 0.04);
+    }
+
+    .tip-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(91, 78, 248, 0.1);
+      border: 1px solid rgba(91, 78, 248, 0.2);
+      color: var(--stat);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tip-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .tip-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 4rem 0 3rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 7, 12, 0.9);
+    }
+
+    .footer-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 1rem;
+    }
+
+    .footer-logo span {
+      color: var(--text);
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      list-style: none;
+      margin: 1.25rem 0;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* ── Responsive Styling ── */
+    @media (max-width: 992px) {
+      .how-it-works-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .token-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .before-after-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        padding: 16px 20px;
+      }
+
+      .user-block {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .main-content>nav {
+        padding: 0 1rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+      }
+
+      .hero {
+        padding: 100px 0 60px;
+      }
+    }
+
+    /* ===================== SIDEBAR TOGGLE ===================== */
+    .sidebar-toggle {
+      position: fixed;
+      left: 242px;
+      top: 24px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #13131c;
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      z-index: 1100;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .sidebar-toggle:hover {
+      background: #1c1c2b;
+      border-color: var(--border-hover);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .sidebar-toggle .bar {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s, width 0.3s;
+    }
+
+    /* Closed State (Hamburger) */
+    .sidebar-toggle {
+      left: 18px;
+    }
+
+    /* Open State (X) */
+    .sidebar-toggle.is-open {
+      left: 242px;
+    }
+
+    .sidebar-toggle.is-open .bar:nth-child(1) {
+      transform: translateY(6px) rotate(45deg);
+    }
+
+    .sidebar-toggle.is-open .bar:nth-child(2) {
+      opacity: 0;
+      width: 0;
+    }
+
+    .sidebar-toggle.is-open .bar:nth-child(3) {
+      transform: translateY(-6px) rotate(-45deg);
+    }
+
+    @media (max-width: 800px) {
+      .sidebar-toggle {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Sidebar Toggle Button (Desktop only) -->
+  <button class="sidebar-toggle is-open" id="sidebar-toggle" aria-label="Toggle Sidebar" aria-expanded="true">
+    <span class="bar"></span>
+    <span class="bar"></span>
+    <span class="bar"></span>
+  </button>
+
+  <!-- Background Decorative Glows -->
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+  <div class="bg-glow glow-3"></div>
+
+  <div class="app-shell">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+      <div class="user-block">
+        <div class="user-avatar">U</div>
+        <div class="user-meta">
+          <div class="user-name" style="font-size: 18px;">User</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item" type="button" data-href="talk.html">
+          <span class="nav-icon">&#128172;</span>
+          Talk with AI
+        </button>
+        <button class="nav-item" type="button" data-href="tools.html">
+          <span class="nav-icon">&#9881;&#65039;</span>
+          AI Tools
+        </button>
+        <button class="nav-item active" type="button" data-href="how-to-use-ai.html">
+          <span class="nav-icon">&#128161;</span>
+          How to use
+        </button>
+      </nav>
+
+      <div class="logout-container">
+        <button type="button" id="logout-btn">
+          <span class="nav-icon">&#9881;&#65039;</span>
+          Logout
+        </button>
+        <div class="logout-popup" id="logout-popup">
+          <div class="logout-popup-title">Do you want to logout</div>
+          <div class="logout-popup-buttons">
+            <button type="button" class="logout-popup-btn btn-cancel" id="logout-cancel">Cancel</button>
+            <button type="button" class="logout-popup-btn btn-yes" id="logout-confirm">Yes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p style="margin-left: 50px;">Navigation AI . v1.0</p>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main-content">
+
+
+
+      <div class="container">
+
+        <!-- ── Hero Section ── -->
+        <header class="hero">
+          <div class="pill">
+            <span class="pill-dot"></span>
+            Interactive Mastery Guide
+          </div>
+          <h1>How to Use AI Effectively</h1>
+          <p>
+            Demystifying Large Language Models. Learn the mechanics of token math, how neural weights process prompts,
+            and
+            tools to construct prompts that guarantee 100% output precision.
+          </p>
+
+          <!-- Stats / Key Metrics Overview -->
+          <div class="hero-stats">
+            <div class="stat-card">
+              <h3>1 Token</h3>
+              <p>≈ 4 characters in English text. The elemental currency of AI processing.</p>
+            </div>
+            <div class="stat-card">
+              <h3>Context Window</h3>
+              <p>Ranges from 128k to 2M tokens. The operational working memory of models.</p>
+            </div>
+            <div class="stat-card">
+              <h3>The Golden Law</h3>
+              <p>Context + Role + Clear Constraints = 100% Output Predictability.</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- ── Section: How AI Works ── -->
+        <section id="how-works">
+          <div class="section-header">
+            <h2>How AI Works (The Basics)</h2>
+            <p>AI isn't magic — it follows a simple process every time you ask it something. Click each step to see exactly what's happening behind the scenes.</p>
+          </div>
+
+          <div class="how-it-works-grid">
+            <!-- Interactive Buttons (Left) -->
+            <div class="stepper-nav">
+              <div class="step-btn active" onclick="switchStep(1)">
+                <div class="step-num">1</div>
+                <div class="step-info">
+                  <h4>Breaking Down Your Text</h4>
+                  <p>AI splits your message into small chunks it can process.</p>
+                </div>
+              </div>
+              <div class="step-btn" onclick="switchStep(2)">
+                <div class="step-num">2</div>
+                <div class="step-info">
+                  <h4>Understanding Meaning</h4>
+                  <p>Each chunk is given a meaning so AI knows what words relate to.</p>
+                </div>
+              </div>
+              <div class="step-btn" onclick="switchStep(3)">
+                <div class="step-num">3</div>
+                <div class="step-info">
+                  <h4>Reading the Full Context</h4>
+                  <p>AI reads your whole message to understand what you actually mean.</p>
+                </div>
+              </div>
+              <div class="step-btn" onclick="switchStep(4)">
+                <div class="step-num">4</div>
+                <div class="step-info">
+                  <h4>Writing the Answer</h4>
+                  <p>AI builds its reply one word at a time until it's done.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detail Displays (Right) -->
+            <div class="step-display">
+              <div class="step-display-glow"></div>
+
+              <!-- Step 1 Details -->
+              <div id="step-content-1" class="step-content active">
+                <h3>1. Breaking Down Your Text</h3>
+                <p>
+                  AI can't read words the way we do. When you type something, it first gets broken into small pieces called <strong>tokens</strong> — which are roughly chunks of a word or a whole short word.
+                </p>
+                <p>
+                  Think of it like breaking a sentence into puzzle pieces before sorting them. Simple words like "cat" are one token. Longer words like "unbelievable" might be split into two or three pieces.
+                </p>
+                <div class="step-visual">
+                  Your message: "Hello World!"
+                  After splitting:
+                    "Hello"  →  piece #1
+                    " World" →  piece #2
+                    "!"      →  piece #3
+                  
+                  AI now works with these 3 pieces instead of raw text.</div>
+              </div>
+
+              <!-- Step 2 Details -->
+              <div id="step-content-2" class="step-content">
+                <h3>2. Understanding Meaning</h3>
+                <p>
+                  Each piece gets assigned a <strong>meaning score</strong> — a set of numbers that tells the AI what that word is about and how it relates to other words.
+                </p>
+                <p>
+                  Words with similar meanings get similar scores. So "dog" and "puppy" are close together in the AI's mind, while "dog" and "mountain" are far apart. This is how AI knows that "bark" in "the dog barked" is different from "bark" in "tree bark."
+                </p>
+                <div class="step-visual">
+                  "dog"   → close to: puppy, pet, animal
+                  "bark"  → close to: dog? or tree? 
+                            (AI checks the other words to decide!)
+                  
+                  Nearby words = related meaning ✓</div>
+              </div>
+
+              <!-- Step 3 Details -->
+              <div id="step-content-3" class="step-content">
+                <h3>3. Reading the Full Context</h3>
+                <p>
+                  Before answering, AI reads your <strong>entire message</strong> to figure out what you actually mean — not just the last word.
+                </p>
+                <p>
+                  For example, if you write "I went to the bank by the river," AI figures out you mean the riverbank, not a money bank — because it pays attention to all the surrounding words together.
+                </p>
+                <div class="step-visual">
+                  Sentence: "I went to the bank by the river."
+                  
+                  AI checks: which words help explain "bank"?
+                    → "river"  — very relevant ✓
+                    → "went"   — somewhat relevant
+                    → "money"  — not mentioned, ignored ✗
+                  
+                  Result: AI understands you mean a riverbank.</div>
+              </div>
+
+              <!-- Step 4 Details -->
+              <div id="step-content-4" class="step-content">
+                <h3>4. Writing the Answer</h3>
+                <p>
+                  AI doesn't write its whole reply at once. It picks the <strong>best next word</strong>, adds it, then picks the next word after that — repeating until the answer feels complete.
+                </p>
+                <p>
+                  It's similar to how you might write a sentence word by word, re-reading what you've written before choosing the next word. The AI does this thousands of times per second.
+                </p>
+                <div class="step-visual">
+                  Your question: "What is the capital of France?"
+                  
+                  AI picks word by word:
+                    "The"     → added ✓
+                    "capital" → added ✓
+                    "of"      → added ✓
+                    "France"  → added ✓
+                    "is"      → added ✓
+                    "Paris."  → added ✓  ← done!
+                  
+                  Full reply: "The capital of France is Paris."</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Section: Tokens & Consumption ── -->
+        <section id="token-guide">
+          <div class="section-header">
+            <h2>What Are Tokens & What Do They Cost?</h2>
+            <p>Every word you type costs a tiny amount. Type something below and see how it breaks down in real time.</p>
+          </div>
+
+          <div class="token-grid">
+            <!-- Interactive Tokenizer Playground -->
+            <div class="tokenizer-card">
+              <h3>Live Tokenizer & Cost Estimator</h3>
+              <div class="presets-container">
+                <span>Presets:</span>
+                <button class="btn-preset" onclick="loadPreset('short')">Short Query</button>
+                <button class="btn-preset" onclick="loadPreset('code')">Code Request</button>
+                <button class="btn-preset" onclick="loadPreset('essay')">Short Essay</button>
+              </div>
+              <textarea id="playground-input" placeholder="Type or paste your text here..."
+                oninput="calculateTokens()"></textarea>
+
+              <div class="token-counter-grid">
+                <div class="counter-box">
+                  <div class="counter-val" id="char-count">0</div>
+                  <div class="counter-lbl">Characters</div>
+                </div>
+                <div class="counter-box">
+                  <div class="counter-val" id="word-count">0</div>
+                  <div class="counter-lbl">Words</div>
+                </div>
+                <div class="counter-box">
+                  <div class="counter-val" id="token-estimate">0</div>
+                  <div class="counter-lbl">Est. Tokens</div>
+                </div>
+              </div>
+
+              <h4
+                style="font-size: 0.85rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.05em;">
+                Tokenized Segments Visualizer</h4>
+              <div class="visualizer-output-box" id="visualizer-output">
+                <span style="color: var(--muted);">Type something above to see token visualization...</span>
+              </div>
+            </div>
+
+            <!-- Token Reference Details -->
+            <div class="consumption-details">
+              <h3>Live Cost by Model</h3>
+              <p>Based on your text above, here's what it would cost to send that to each AI model.</p>
+
+              <div class="model-rates-container">
+                <div class="model-rate-item">
+                  <div class="model-info-left">
+                    <span class="model-name">Gemini Flash</span>
+                    <span class="model-context">Fast & free-tier friendly</span>
+                  </div>
+                  <div class="model-cost-right">
+                    <div class="model-cost-val" id="cost-gemini">$0.000000</div>
+                    <span class="model-cost-lbl">Est. Input Cost</span>
+                  </div>
+                </div>
+                <div class="model-rate-item">
+                  <div class="model-info-left">
+                    <span class="model-name">GPT-4o Mini</span>
+                    <span class="model-context">Good for everyday tasks</span>
+                  </div>
+                  <div class="model-cost-right">
+                    <div class="model-cost-val" id="cost-gptmini">$0.000000</div>
+                    <span class="model-cost-lbl">Est. Input Cost</span>
+                  </div>
+                </div>
+                <div class="model-rate-item">
+                  <div class="model-info-left">
+                    <span class="model-name">Claude Sonnet</span>
+                    <span class="model-context">Best for complex tasks</span>
+                  </div>
+                  <div class="model-cost-right">
+                    <div class="model-cost-val" id="cost-claude">$0.000000</div>
+                    <span class="model-cost-lbl">Est. Input Cost</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="note-info">
+                <span>💡</span>
+                <div>
+                  <strong>Quick reference:</strong><br>
+                  • A simple question ≈ 25–60 tokens<br>
+                  • Debugging code ≈ 300–800 tokens<br>
+                  • Summarising a PDF ≈ 15,000+ tokens
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Section: Prompt Builder ── -->
+        <section id="pro-prompting">
+          <!-- Interactive Prompt Builder Form -->
+          <div class="builder-headline" id="prompt-builder">
+            <h3>Interactive Prompt Builder</h3>
+            <p>Build optimized prompts by declaring components individually. Let the assembler format them correctly.
+            </p>
+          </div>
+
+          <div class="prompt-builder-grid">
+            <!-- Form Fields -->
+            <div class="builder-fields">
+              <div class="builder-field">
+                <label for="p-role">AI Persona (Role)</label>
+                <input type="text" id="p-role" placeholder="e.g., Senior copywriter, Database Admin, Physics professor"
+                  oninput="assemblePrompt()">
+              </div>
+              <div class="builder-field">
+                <label for="p-context">Context / Background</label>
+                <textarea id="p-context"
+                  placeholder="e.g., I am planning a study plan for my final exams. I have 2 weeks left."
+                  oninput="assemblePrompt()"></textarea>
+              </div>
+              <div class="builder-field">
+                <label for="p-task">Main Objective (Task)</label>
+                <textarea id="p-task"
+                  placeholder="e.g., Write a 4-step daily study schedule focused on mechanics and electromagnetism."
+                  oninput="assemblePrompt()"></textarea>
+              </div>
+              <div class="builder-field">
+                <label for="p-constraints">Constraints & Rules</label>
+                <input type="text" id="p-constraints"
+                  placeholder="e.g., No more than 3 hours of studying per day, keep sentences short"
+                  oninput="assemblePrompt()">
+              </div>
+              <div class="builder-field">
+                <label for="p-format">Desired Output Format</label>
+                <input type="text" id="p-format" placeholder="e.g., Markdown table, bullet list, raw text, JSON"
+                  oninput="assemblePrompt()">
+              </div>
+            </div>
+
+            <!-- Output Box -->
+            <div class="builder-output-wrapper">
+              <div style="flex: 1;">
+                <label
+                  style="font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.4rem;">Assembled
+                  Prompt Output</label>
+                <div class="builder-output-box" id="builder-output-display">Fill out the fields on the left to generate
+                  your
+                  prompt...</div>
+              </div>
+              <div class="builder-actions">
+                <button class="btn-builder secondary" onclick="resetBuilder()">Clear Fields</button>
+                <button class="btn-builder primary" onclick="copyPromptToClipboard()">Copy to Clipboard</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Section: Efficiency Tips ── -->
+        <section id="efficiency">
+          <div class="section-header">
+            <h2>Quick Tips to Get Better Results</h2>
+            <p>Small habits that make a big difference when using AI tools.</p>
+          </div>
+
+          <div class="tips-grid" style="grid-template-columns: repeat(3, minmax(220px,1fr));">
+            <div class="tip-card">
+              <div class="tip-icon">🧼</div>
+              <h3>Start Fresh for New Topics</h3>
+              <p>AI reads your entire chat every time. Open a new chat for a new subject — it keeps answers faster and more accurate.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">⚖️</div>
+              <h3>Pick the Right Model</h3>
+              <p>Use a lighter model (Gemini Flash, GPT-4o Mini) for simple tasks. Use a smarter one (Claude Sonnet) only when you really need deep thinking.</p>
+            </div>
+            <div class="tip-card">
+              <div class="tip-icon">📍</div>
+              <h3>Tell AI What NOT to Do</h3>
+              <p>Adding "Don't explain, just give the answer" or "Keep it under 3 sentences" gets you cleaner, shorter replies every time.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Toast Element -->
+      <div class="toast" id="copy-toast">✓ Prompt copied to clipboard!</div>
+
+      <!-- ── Footer ── -->
+      <footer>
+        <div class="container">
+          <a class="footer-logo" href="index.html">✦ <span>Nav AI</span></a>
+          <p>© 2026 Nav AI. A student-led resource for modern artificial intelligence training.</p>
+          <ul class="footer-links">
+            <li><a href="talk.html">Talk with AI</a></li>
+            <!-- <li><a href="#how-works">How It Works</a></li> -->
+            <li><a href="ai-tool.html">AI Tools</a></li>
+            <li><a href="how-to-use-ai.html">How to Use</a></li>
+          </ul>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ── Script Logic ── -->
+  <script>
+    // 1. Step visual switcher
+    function switchStep(stepNum) {
+      // Deactivate all step buttons
+      document.querySelectorAll('.step-btn').forEach(btn => btn.classList.remove('active'));
+      // Deactivate all step contents
+      document.querySelectorAll('.step-content').forEach(content => content.classList.remove('active'));
+
+      // Activate clicked
+      const buttons = document.querySelectorAll('.step-btn');
+      buttons[stepNum - 1].classList.add('active');
+      document.getElementById(`step-content-${stepNum}`).classList.add('active');
+    }
+
+    // 2. Presets for Tokenizer
+    const presets = {
+      short: "What is the capital of France?",
+      code: "function computeFibonacci(n) {\n  if (n <= 1) return n;\n  return computeFibonacci(n - 1) + computeFibonacci(n - 2);\n}",
+      essay: "Artificial intelligence refers to systems or machines that mimic human intelligence to perform tasks and can iteratively improve themselves based on the information they collect. Modern language models use deep neural layers trained on trillions of words to calculate next-token probabilities."
+    };
+
+    function loadPreset(key) {
+      document.getElementById('playground-input').value = presets[key];
+      calculateTokens();
+    }
+
+    // Live calculations
+    function calculateTokens() {
+      const text = document.getElementById('playground-input').value;
+
+      const charCount = text.length;
+      const wordCount = text.trim() === "" ? 0 : text.trim().split(/\s+/).filter(Boolean).length;
+
+      // Approximate BPE Tokenizer split (splitting on words and punctuation/whitespace)
+      const tokens = text.match(/\w+|[^\w\s]|\s+/g) || [];
+      const tokenCount = tokens.length;
+
+      // Update counters
+      document.getElementById('char-count').innerText = charCount;
+      document.getElementById('word-count').innerText = wordCount;
+      document.getElementById('token-estimate').innerText = tokenCount;
+
+      // Update cost estimates (Input pricing per token)
+      const rateGemini = 0.000000075; // $0.075 / M
+      const rateGPTmini = 0.000000150; // $0.15 / M
+      const rateClaude = 0.000003000; // $3.00 / M
+
+      document.getElementById('cost-gemini').innerText = "$" + (tokenCount * rateGemini).toFixed(7);
+      document.getElementById('cost-gptmini').innerText = "$" + (tokenCount * rateGPTmini).toFixed(7);
+      document.getElementById('cost-claude').innerText = "$" + (tokenCount * rateClaude).toFixed(6);
+
+      // Render token visualizer markup
+      renderTokenVisuals(tokens);
+    }
+
+    function renderTokenVisuals(tokens) {
+      const container = document.getElementById('visualizer-output');
+      if (tokens.length === 0) {
+        container.innerHTML = '<span style="color: var(--muted);">Type something above to see token visualization...</span>';
+        return;
+      }
+
+      const colors = [
+        'rgba(167, 139, 250, 0.18)', // light purple
+        'rgba(45, 212, 191, 0.18)',  // teal
+        'rgba(56, 189, 248, 0.18)',  // sky
+        'rgba(251, 113, 133, 0.18)', // rose
+        'rgba(253, 186, 116, 0.18)', // amber
+      ];
+      const borders = [
+        'rgba(167, 139, 250, 0.45)',
+        'rgba(45, 212, 191, 0.45)',
+        'rgba(56, 189, 248, 0.45)',
+        'rgba(251, 113, 133, 0.45)',
+        'rgba(253, 186, 116, 0.45)',
+      ];
+
+      const html = tokens.map((token, index) => {
+        const colorIndex = index % colors.length;
+        let displayToken = token
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\n/g, '↵\n')
+          .replace(/ /g, '&nbsp;');
+
+        return `<span style="background: ${colors[colorIndex]}; border: 1px solid ${borders[colorIndex]}; padding: 0px 4px; margin: 1px; border-radius: 4px; display: inline-block; font-family: monospace; font-size: 0.85rem; line-height: 1.4; color: var(--text);">${displayToken}</span>`;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    // Initialize Token Playground
+    loadPreset('short');
+
+    // 3. Before/After Tab Switching
+    const promptTabs = {
+      code: {
+        bad: "Write a python script to sort files in a folder.",
+        good: `Act as a senior DevOps engineer. 
+Task: Write a production-ready Python script to sort files in a directory by extension.
+Requirements:
+1. Handle edge cases (empty directories, duplicate file names).
+2. Use Python's built-in pathlib library.
+3. Include try-except error handling and logging.
+Output: Return ONLY executable code inside a Markdown code block, with brief docstrings.`
+      },
+      write: {
+        bad: "Write an email about product launch.",
+        good: `Act as a senior tech product copywriter. 
+Task: Write a product launch email for 'FocusFlow', an automated to-do app.
+Audience: Busy college students and researchers.
+Tone: Dynamic, helpful, concise.
+Format:
+- Subject line (with relevant emoji)
+- Problem statement (1 sentence)
+- Solution (2 bullet points of core features)
+- Call-to-action link
+Rules: Keep the total email length under 120 words.`
+      },
+      analysis: {
+        bad: "Explain these sales numbers and find trends.",
+        good: `Act as a senior business intelligence analyst. 
+Context: I am reviewing Q2 sales data where March sales were $12k, April was $15k, and May dropped to $9k due to stock shortages.
+Task: Identify key trends and write 3 concrete recommendations to prevent stock issues.
+Format: Return output as a bulleted executive summary. Break down recommendations by priority (High, Medium, Low).`
+      }
+    };
+
+    function switchPromptTab(tabKey) {
+      // Toggle active tab buttons
+      document.querySelectorAll('.tab-selector-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = Array.from(document.querySelectorAll('.tab-selector-btn')).find(btn => btn.innerText.toLowerCase().includes(tabKey === 'write' ? 'writing' : tabKey === 'code' ? 'software' : 'data'));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Update prompt content
+      document.getElementById('bad-prompt-text').innerText = promptTabs[tabKey].bad;
+      document.getElementById('good-prompt-text').innerText = promptTabs[tabKey].good;
+    }
+
+    // 4. Prompt Builder Logic
+    function assemblePrompt() {
+      const role = document.getElementById('p-role').value.trim();
+      const context = document.getElementById('p-context').value.trim();
+      const task = document.getElementById('p-task').value.trim();
+      const constraints = document.getElementById('p-constraints').value.trim();
+      const format = document.getElementById('p-format').value.trim();
+
+      const outputDisplay = document.getElementById('builder-output-display');
+
+      if (!role && !context && !task && !constraints && !format) {
+        outputDisplay.innerText = "Fill out the fields on the left to generate your prompt...";
+        return;
+      }
+
+      let prompt = "";
+      if (role) prompt += `[Role / Persona]\nAct as a ${role}.\n\n`;
+      if (context) prompt += `[Context]\n${context}\n\n`;
+      if (task) prompt += `[Task]\n${task}\n\n`;
+      if (constraints) prompt += `[Constraints]\nRules: ${constraints}\n\n`;
+      if (format) prompt += `[Format]\nOutput Format: ${format}\n\n`;
+
+      outputDisplay.innerText = prompt.trim();
+    }
+
+    function resetBuilder() {
+      document.getElementById('p-role').value = "";
+      document.getElementById('p-context').value = "";
+      document.getElementById('p-task').value = "";
+      document.getElementById('p-constraints').value = "";
+      document.getElementById('p-format').value = "";
+      assemblePrompt();
+    }
+
+    function copyPromptToClipboard() {
+      const text = document.getElementById('builder-output-display').innerText;
+      if (text.startsWith("Fill out the fields")) {
+        return; // Nothing to copy
+      }
+
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('copy-toast');
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      });
+    }
+
+    // Sidebar navigation click handler
+    document.querySelectorAll('.sidebar .nav-item').forEach(button => {
+      button.addEventListener('click', () => {
+        const href = button.getAttribute('data-href');
+        if (href) {
+          window.location.href = href;
+        }
+      });
+    });
+
+    // Sidebar Toggle Functionality (Desktop)
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const appShell = document.querySelector(".app-shell");
+
+    sidebarToggle.addEventListener("click", () => {
+      const isOpen = sidebarToggle.classList.toggle("is-open");
+      appShell.classList.toggle("sidebar-collapsed", !isOpen);
+      sidebarToggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    // Logout Popup Functionality
+    const logoutBtn = document.getElementById("logout-btn");
+    const logoutPopup = document.getElementById("logout-popup");
+    const logoutCancel = document.getElementById("logout-cancel");
+    const logoutConfirm = document.getElementById("logout-confirm");
+
+    logoutBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      logoutPopup.classList.toggle("is-active");
+    });
+
+    logoutCancel.addEventListener("click", (e) => {
+      e.stopPropagation();
+      logoutPopup.classList.remove("is-active");
+    });
+
+    logoutConfirm.addEventListener("click", () => {
+      alert("Logged out successfully!");
+      logoutPopup.classList.remove("is-active");
+      window.location.href = "login.html";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!logoutPopup.contains(e.target) && e.target !== logoutBtn) {
+        logoutPopup.classList.remove("is-active");
+      }
+    });
+  </script>
+</body>
+
+</html>

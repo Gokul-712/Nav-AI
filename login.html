@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In – Nav AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:       #0d0d12;
+      --bg-sidebar:    #13131c;
+      --bg-card:       #13131c;
+      --bg-card-hover: rgba(91,78,248,0.12);
+      --border-soft:   rgba(255,255,255,0.08);
+      --border-strong: rgba(91,78,248,0.45);
+      --accent-1:      #5b4ef8;
+      --accent-2:      #7060ff;
+      --accent-glow:   rgba(91,78,248,0.45);
+      --text-primary:  #e8e8f0;
+      --text-secondary:#8888a8;
+      --text-tertiary: #6d72a0;
+      --radius-md:     12px;
+      --radius-lg:     18px;
+      --radius-pill:   999px;
+      --font-display:  "Space Grotesk", "Inter", sans-serif;
+      --font-body:     "Inter", -apple-system, sans-serif;
+      --shadow-card:   0 4px 18px rgba(0,0,0,0.35);
+      --shadow-glow:   0 0 0 1px var(--border-strong), 0 8px 28px var(--accent-glow);
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 72px;
+      background: rgba(13,13,18,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent-1);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-logo span { color: var(--text-primary); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* ── Main two-column layout ── */
+    .page {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      padding-top: 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient glow background */
+    .page::before {
+      content: '';
+      position: absolute;
+      top: 30%; right: 25%;
+      width: 700px; height: 600px;
+      background: radial-gradient(ellipse, rgba(91,78,248,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .page::after {
+      content: '';
+      position: absolute;
+      bottom: 10%; left: 10%;
+      width: 400px; height: 400px;
+      background: radial-gradient(ellipse, rgba(112,96,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Left: Logo Panel ── */
+    .logo-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .logo-img-wrap {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Glow ring behind logo */
+    .logo-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(91,78,248,0.3) 0%, transparent 70%);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.08); }
+    }
+
+    .logo-img-wrap img {
+      width: 195px;
+      height: 195px;
+      object-fit: contain;
+      border-radius: 24px;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 0 24px rgba(91,78,248,0.5));
+    }
+
+    .logo-brand {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-tagline {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 280px;
+      font-family: var(--font-body);
+    }
+
+    /* Feature pills */
+    .feature-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 1rem;
+      width: 100%;
+      max-width: 280px;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(91,78,248,0.08);
+      border: 1px solid rgba(91,78,248,0.2);
+      border-radius: var(--radius-pill);
+      padding: 0.55rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+    }
+    .pill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      flex-shrink: 0;
+      box-shadow: 0 0 6px var(--accent-1);
+    }
+
+    /* Vertical divider */
+    .divider-v {
+      width: 1px;
+      height: 60vh;
+      background: linear-gradient(to bottom,
+        transparent,
+        var(--border-soft) 20%,
+        rgba(91,78,248,0.25) 50%,
+        var(--border-soft) 80%,
+        transparent
+      );
+      flex-shrink: 0;
+      align-self: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Right: Login Panel ── */
+    .login-panel {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 4rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Card ── */
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 2.6rem 2.4rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.3s;
+    }
+    .login-card:hover {
+      box-shadow: var(--shadow-glow);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      margin-bottom: 1.6rem;
+      transition: color 0.2s;
+      font-family: var(--font-body);
+    }
+    .back-link:hover { color: var(--text-primary); }
+
+    .login-card h2 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+      color: var(--text-primary);
+    }
+    .login-card .sub {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      font-family: var(--font-body);
+    }
+
+    .field { margin-bottom: 1.1rem; }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-family: var(--font-body);
+    }
+    .field input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 1rem;
+      font-size: 0.925rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      font-family: var(--font-body);
+    }
+    .field input::placeholder { color: rgba(136,136,168,0.4); }
+    .field input:focus {
+      border-color: var(--accent-1);
+      background: rgba(91,78,248,0.06);
+      box-shadow: 0 0 0 3px rgba(91,78,248,0.15);
+    }
+
+    .forgot {
+      text-align: right;
+      margin-top: -0.5rem;
+      margin-bottom: 1.4rem;
+    }
+    .forgot a {
+      font-size: 0.78rem;
+      color: var(--accent-1);
+      text-decoration: none;
+      font-family: var(--font-body);
+    }
+    .forgot a:hover { text-decoration: underline; }
+
+    .btn-login {
+      width: 100%;
+      background: var(--accent-1);
+      color: #fff;
+      border: none;
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      letter-spacing: 0.01em;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-login::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .btn-login:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(91,78,248,0.4);
+    }
+    .btn-login:active { transform: translateY(0); }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 1.4rem 0;
+      color: var(--text-tertiary);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: var(--font-body);
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-soft);
+    }
+
+    .btn-google {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--text-primary);
+      padding: 0.7rem;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-google:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .google-icon {
+      width: 18px; height: 18px;
+      display: grid; place-items: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+    }
+    .signup-link a {
+      color: var(--accent-1);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .signup-link a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .page { flex-direction: column; padding-top: 80px; }
+      .logo-panel { padding: 2rem 2rem 1rem; }
+      .divider-v { display: none; }
+      .login-panel { padding: 1rem 1.5rem 3rem; }
+      .logo-img-wrap { width: 120px; height: 120px; }
+      .logo-img-wrap img { width: 110px; height: 110px; }
+      .logo-brand { font-size: 2rem; }
+      .feature-pills { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="index.html">✦ <span>Nav AI</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html#overview">Overview</a></li>
+      <li><a href="index.html#steps">Steps</a></li>
+      <li><a href="index.html#tips">Tips</a></li>
+      <li><a href="index.html#faq">FAQ</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+
+    <!-- LEFT: Logo panel -->
+    <div class="logo-panel">
+      <div class="logo-lockup">
+        <div class="logo-img-wrap">
+          <img src="logoo.png" alt="Nav AI Logo"
+               onerror="this.style.display='none'; this.parentElement.innerHTML += '<svg width=\'140\' height=\'140\' viewBox=\'0 0 140 140\' fill=\'none\' xmlns=\'http://www.w3.org/2000/svg\'><circle cx=\'70\' cy=\'70\' r=\'60\' stroke=\'rgba(91,78,248,0.4)\' stroke-width=\'1.5\'/><circle cx=\'70\' cy=\'70\' r=\'42\' stroke=\'rgba(91,78,248,0.25)\' stroke-width=\'1\'/><path d=\'M70 28 L70 112\' stroke=\'rgba(91,78,248,0.5)\' stroke-width=\'1.5\'/><path d=\'M28 70 L112 70\' stroke=\'rgba(91,78,248,0.5)\' stroke-width=\'1.5\'/><path d=\'M70 28 L95 70 L70 55 L45 70 Z\' fill=\'#5b4ef8\' opacity=\'0.9\'/><path d=\'M70 112 L95 70 L70 85 L45 70 Z\' fill=\'rgba(91,78,248,0.4)\'/><path d=\'M28 70 L70 45 L55 70 L70 95 Z\' fill=\'rgba(91,78,248,0.3)\'/><path d=\'M112 70 L70 45 L85 70 L70 95 Z\' fill=\'rgba(91,78,248,0.5)\'/><circle cx=\'70\' cy=\'70\' r=\'5\' fill=\'#7060ff\'/></svg>'"/>
+        </div>
+
+        <div>
+          <div class="logo-brand">Nav AI</div>
+          <p class="logo-tagline" style="margin-top: 0.5rem;">
+            Your intelligent navigation companion — explore smarter.
+          </p>
+        </div>
+
+        <!-- <div class="feature-pills">
+          <div class="pill"><span class="pill-dot"></span> AI-powered route intelligence</div>
+          <div class="pill"><span class="pill-dot"></span> Real-time contextual guidance</div>
+          <div class="pill"><span class="pill-dot"></span> Personalised exploration paths</div>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Vertical separator -->
+    <div class="divider-v"></div>
+
+    <!-- RIGHT: Login panel -->
+    <div class="login-panel">
+      <div class="login-card">
+        <a class="back-link" href="index.html">← Back to home</a>
+
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to continue your AI navigation journey.</p>
+
+        <div class="field">
+          <label>Username</label>
+          <input type="text" placeholder="Enter your username" autocomplete="username"/>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+
+        <div class="forgot"><a href="#">Forgot password?</a></div>
+
+        <a href="talk.html"><button class="btn-login">Log In →</button></a>
+
+        <div class="or-divider">or continue with</div>
+
+        <button class="btn-google">
+          <span class="google-icon">G</span> Sign in with Google
+        </button>
+
+        <p class="signup-link">
+          Don't have an account?
+          <a href="register.html">Create one</a>
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>
