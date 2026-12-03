@@ -4,7 +4,7 @@
 //  Groq only for general questions
 // ===================================================
 
-const API_KEY = "API key";
+const API_KEY = "jvn_iPcI5oghkHdscQP9BwPFZJgbe3IBG0S7CaqskEZyvsi1RBCb8wCh";
 
 let conversationHistory = [];
 
